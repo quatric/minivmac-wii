@@ -37,3 +37,11 @@ Sound
 Sound sample size
 
 ...And many more, feel free to experiment :)
+
+
+---
+
+## Contact
+
+- Email: quatricsoftware@gmail.com
+- Discord: https://discord.gg/GDsUqK498S
