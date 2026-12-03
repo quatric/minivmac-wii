@@ -447,6 +447,7 @@ LOCALVAR blnr Smoothing = trueblnr;
 #define kNumSoundLevels 5
 LOCALVAR int SoundLevel = kNumSoundLevels - 1;
 #if MySoundEnabled
+LOCALVAR blnr HaveSoundOut = falseblnr;
 LOCALPROC MySound_ApplyVolume(void);
 #endif
 
@@ -976,6 +977,9 @@ LOCALVAR int PointerY = 0;
 
 LOCALVAR blnr ShutdownRequested = falseblnr;
 LOCALVAR blnr ResetRequested = falseblnr;
+#ifdef MV_LAUNCHER
+LOCALVAR blnr SwitchModelRequested = falseblnr;
+#endif
 
 LOCALVAR char AppDir[256] = "";
 
@@ -1657,7 +1661,11 @@ LOCALPROC TypeOpenKeyboard(void)
 	}
 
 	if (! TypeSoundReady) {
-		OSK_InitSound(false); /* ASND is already running */
+#if MySoundEnabled
+		OSK_InitSound(! HaveSoundOut);
+#else
+		OSK_InitSound(true);
+#endif
 		TypeSoundReady = trueblnr;
 	}
 
@@ -1888,9 +1896,10 @@ LOCALPROC BrowserActivate(void)
 		}
 	} else {
 		char path[512];
+		size_t len = strlen(BrowserPath);
 
 		snprintf(path, sizeof(path), "%s%s%s", BrowserPath,
-			('/' == BrowserPath[strlen(BrowserPath) - 1]) ? "" : "/",
+			((len > 0) && ('/' == BrowserPath[len - 1])) ? "" : "/",
 			e->name);
 
 		if (! ROM_loaded) {
@@ -2153,12 +2162,15 @@ LOCALPROC MenuActivate(void)
 #ifdef MV_LAUNCHER
 		case kMenuModel:
 			MenuClose();
-			MVL_RequestSwitch();
+			SwitchModelRequested = trueblnr;
 			RequestMacOff = trueblnr;
 			break;
 #endif
 		case kMenuQuit:
 			MenuClose();
+#ifdef MV_LAUNCHER
+			SwitchModelRequested = falseblnr;
+#endif
 			ForceMacOff = trueblnr;
 			break;
 		case kMenuResume:
@@ -3073,8 +3085,6 @@ label_retry:
 
 LOCALVAR MySoundR cur_audio;
 
-LOCALVAR blnr HaveSoundOut = falseblnr;
-
 #define SOUND_SAMPLERATE 22255 /* = round(7833600 * 2 / 704) */
 
 /*
@@ -3615,6 +3625,18 @@ LOCALPROC UnInitOSGLU(void)
 		MacMsgDisplayOff();
 	}
 
+	if (TypeOpen) {
+		TypeCloseKeyboard(falseblnr);
+	}
+	if (TypeSoundReady) {
+		OSK_ShutdownSound();
+		TypeSoundReady = falseblnr;
+	}
+	if (NULL != BrowserEntries) {
+		free(BrowserEntries);
+		BrowserEntries = NULL;
+	}
+
 #if MySoundEnabled
 	MySound_Stop();
 	MySound_UnInit();
@@ -3632,7 +3654,11 @@ LOCALPROC UnInitOSGLU(void)
 
 	CheckSavedMacMsg();
 
-#ifndef MV_LAUNCHER
+#ifdef MV_LAUNCHER
+	if (SwitchModelRequested && ! ShutdownRequested && ! ResetRequested) {
+		MVL_RequestSwitch();
+	}
+#else
 	if (WIIUPDATE_INSTALL_DOWNLOADING != WIIUPDATE_InstallState()) {
 		WIIUPDATE_Cancel();
 	}

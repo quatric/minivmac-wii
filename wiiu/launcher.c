@@ -27,11 +27,18 @@
 #include <SDL2/SDL.h>
 
 #include <input_wiiu.h>
+#include <wiiuupdate.h>
 
 #include "launcher.h"
 
 #ifndef APP_VERSION
 #define APP_VERSION "1.1.0"
+#endif
+#ifndef UPDATE_OWNER
+#define UPDATE_OWNER "quatric"
+#endif
+#ifndef UPDATE_REPO
+#define UPDATE_REPO "minivmac-wii"
 #endif
 #ifndef APP_FOLDER
 #define APP_FOLDER "MinivMacWiiU"
@@ -515,9 +522,19 @@ int main(int argc, char **argv)
 	if ((NULL == Renderer) || ! (SDL_RenderSetLogicalSize(Renderer, VirtW, VirtH),
 		BuildFontTexture()))
 	{
+		if (NULL != Renderer) {
+			SDL_DestroyRenderer(Renderer);
+		}
+		if (NULL != Window) {
+			SDL_DestroyWindow(Window);
+		}
+		OSEnableHomeButtonMenu(TRUE);
+		INPUT_Shutdown();
 		SDL_Quit();
 		return 1;
 	}
+
+	(void) WIIUUPDATE_Start(UPDATE_OWNER, UPDATE_REPO, APP_VERSION);
 
 	sel = LoadSavedModel();
 	for (i = 0; i < NumModels; ++i) {
@@ -566,6 +583,7 @@ int main(int argc, char **argv)
 		FindRoms();
 	}
 
+	WIIUUPDATE_Shutdown();
 	SDL_DestroyTexture(FontTex);
 	SDL_DestroyRenderer(Renderer);
 	SDL_DestroyWindow(Window);

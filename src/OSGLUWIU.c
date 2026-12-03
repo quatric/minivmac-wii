@@ -880,6 +880,9 @@ LOCALVAR int PointerY = 0;
 
 LOCALVAR blnr ShutdownRequested = falseblnr;
 LOCALVAR blnr ResetRequested = falseblnr;
+#ifdef MV_LAUNCHER
+LOCALVAR blnr SwitchModelRequested = falseblnr;
+#endif
 
 LOCALVAR char AppDir[256] = "";
 
@@ -1798,9 +1801,10 @@ LOCALPROC BrowserActivate(void)
 		}
 	} else {
 		char path[512];
+		size_t len = strlen(BrowserPath);
 
 		snprintf(path, sizeof(path), "%s%s%s", BrowserPath,
-			('/' == BrowserPath[strlen(BrowserPath) - 1]) ? "" : "/",
+			((len > 0) && ('/' == BrowserPath[len - 1])) ? "" : "/",
 			e->name);
 
 		if (! ROM_loaded) {
@@ -2058,12 +2062,15 @@ LOCALPROC MenuActivate(void)
 #ifdef MV_LAUNCHER
 		case kMenuModel:
 			MenuClose();
-			MVL_RequestSwitch();
+			SwitchModelRequested = trueblnr;
 			RequestMacOff = trueblnr;
 			break;
 #endif
 		case kMenuQuit:
 			MenuClose();
+#ifdef MV_LAUNCHER
+			SwitchModelRequested = falseblnr;
+#endif
 			ForceMacOff = trueblnr;
 			break;
 		case kMenuResume:
@@ -3406,7 +3413,9 @@ LOCALFUNC blnr InitWiiUSystem(void)
 	OskVisible = trueblnr;
 #endif
 
+#ifndef MV_LAUNCHER
 	(void) WIIUUPDATE_Start(UPDATE_OWNER, UPDATE_REPO, APP_VERSION);
+#endif
 
 	return trueblnr;
 }
@@ -3439,6 +3448,14 @@ LOCALPROC UnInitOSGLU(void)
 		MacMsgDisplayOff();
 	}
 
+	if (TypeOpen) {
+		TypeCloseKeyboard(falseblnr);
+	}
+	if (NULL != BrowserEntries) {
+		free(BrowserEntries);
+		BrowserEntries = NULL;
+	}
+
 #if MySoundEnabled
 	MySound_Stop();
 	MySound_UnInit();
@@ -3456,12 +3473,16 @@ LOCALPROC UnInitOSGLU(void)
 
 	CheckSavedMacMsg();
 
+#ifndef MV_LAUNCHER
 	WIIUUPDATE_Shutdown();
+#endif
 
 	Screen_UnInit();
 #ifdef MV_LAUNCHER
 	if (ShutdownRequested) {
 		MVL_RequestQuit();
+	} else if (SwitchModelRequested && ! ResetRequested) {
+		MVL_RequestSwitch();
 	}
 #else
 	OSEnableHomeButtonMenu(TRUE);

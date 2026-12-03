@@ -491,6 +491,10 @@ int main(int argc, char **argv)
 		WIIUPDATE_Cancel();
 	}
 
+	if (nargv != argv) {
+		free(nargv);
+	}
+
 	if (PowerOff) {
 		SYS_ResetSystem(SYS_POWEROFF, 0, 0);
 	}
