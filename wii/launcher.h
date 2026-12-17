@@ -1,8 +1,8 @@
 /*
-	launcher.h
+    launcher.h
 
-	What a model inside the all-in-one Mini vMac Wii app can ask of the
-	launcher (wii/launcher.c).
+    What a model inside the all-in-one Mini vMac Wii app can ask of the
+    launcher (wii/launcher.c).
 */
 
 #ifndef MV_LAUNCHER_H
