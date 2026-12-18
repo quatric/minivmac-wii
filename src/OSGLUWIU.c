@@ -54,6 +54,9 @@
 #ifndef APP_VERSION
 #define APP_VERSION "1.1.0"
 #endif
+/* Crash reports go here, only if the user presses A after a crash */
+#define CRASH_DSN "https://8f204445e320c2d3755afe46341cb020@o107347.ingest.us.sentry.io/4512624644259840"
+
 #ifndef UPDATE_OWNER
 #define UPDATE_OWNER "quatric"
 #endif
@@ -3379,6 +3382,7 @@ LOCALFUNC blnr InitWiiUSystem(void)
 #endif
 
 #ifndef MV_LAUNCHER
+    WIIUUPDATE_CrashInit("minivmac-wii", APP_VERSION, CRASH_DSN, NULL); /* the update popup asks before sending */
     (void)WIIUUPDATE_Start(UPDATE_OWNER, UPDATE_REPO, APP_VERSION);
 #endif
 
