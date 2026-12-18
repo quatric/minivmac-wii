@@ -33,6 +33,8 @@
 #ifndef UPDATE_OWNER
 #define UPDATE_OWNER "quatric"
 #endif
+/* Crash reports go here, only if the user presses A after a crash */
+#define CRASH_DSN "https://8f204445e320c2d3755afe46341cb020@o107347.ingest.us.sentry.io/4512624644259840"
 #ifndef UPDATE_REPO
 #define UPDATE_REPO "minivmac-wii"
 #endif
@@ -456,6 +458,9 @@ int main(int argc, char **argv)
 
     WIIUPDATE_SetAppPath((argc > 0) ? argv[0] : NULL);
     WIIUPDATE_SetUpdateFiles(updateFiles);
+    /* after a crash of the emulator or this launcher, ask whether to send the report */
+    WIIUPDATE_CrashInit("minivmac-wii", APP_VERSION, CRASH_DSN, NULL);
+    WIIUPDATE_CrashConsole(NULL);
     (void)WIIUPDATE_Start(UPDATE_OWNER, UPDATE_REPO, APP_VERSION);
 
     for (;;) {

@@ -43,6 +43,9 @@
 #include <wiiosk.h>
 #include <wiiosk_input_wii.h>
 
+/* Crash reports go here, only if the user presses A after a crash */
+#define CRASH_DSN "https://8f204445e320c2d3755afe46341cb020@o107347.ingest.us.sentry.io/4512624644259840"
+
 #ifndef APP_VERSION
 #define APP_VERSION "1.1.0"
 #endif
@@ -3551,6 +3554,8 @@ LOCALFUNC blnr InitWiiSystem(void)
     WIIUPDATE_SetAppPath((my_argc > 0) ? my_argv[0] : NULL);
     WIIUPDATE_SetUpdateFiles(updateFiles);
     (void)WIIUPDATE_Start(UPDATE_OWNER, UPDATE_REPO, APP_VERSION);
+    /* the update popup asks about the report of an earlier crash before it shows an update */
+    WIIUPDATE_CrashInit("minivmac-wii", APP_VERSION, CRASH_DSN, NULL);
 #else
     UnusedParam(updateFiles);
 #endif
