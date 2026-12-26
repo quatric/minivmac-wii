@@ -460,7 +460,19 @@ int main(int argc, char **argv)
     WIIUPDATE_SetUpdateFiles(updateFiles);
     /* after a crash of the emulator or this launcher, ask whether to send the report */
     WIIUPDATE_CrashInit("minivmac-wii", APP_VERSION, CRASH_DSN, NULL);
-    WIIUPDATE_CrashConsole(NULL);
+    if (WIIUPDATE_CrashPending()) {
+        /* the question needs a picture and a controller; without the video
+           set up, its wait for the next frame never returns */
+        ScreenOn();
+        INPUT_Init();
+        WIIUPDATE_CrashConsole(NULL);
+        if (autostart < 0) {
+            /* no picker next: hand the model the controllers untouched.
+               Otherwise leave them up, so the Wii Remote stays connected */
+            INPUT_Shutdown();
+        }
+        ScreenOff();
+    }
     (void)WIIUPDATE_Start(UPDATE_OWNER, UPDATE_REPO, APP_VERSION);
 
     for (;;) {
